@@ -1,0 +1,138 @@
+/* ============================================================
+   base.css — CSS variables, reset, typography, layout shell
+   ============================================================ */
+
+:root {
+  /* Brand palette */
+  --sand: #C8B99A;
+  --sand-light: #E8DFD0;
+  --sand-dark: #A89070;
+  --cream: #F7F3EE;
+  --white: #FFFFFF;
+
+  /* Text */
+  --text-dark: #3A3028;
+  --text-mid: #6B5D50;
+  --text-soft: #9A8878;
+
+  /* Accent */
+  --green: #5B8C6A;
+  --green-light: #D4E8DA;
+  --gold: #B09060;
+  --gold-btn: #A08050;
+  --olive: #6B7B3A;
+  --olive-light: #C8D4A0;
+}
+
+/* Reset */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: #2A2420;
+  font-family: 'Lato', sans-serif;
+  color: var(--text-dark);
+}
+
+/* ── Phone shell (desktop preview frame) ── */
+.phone-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100dvh;
+  min-height: 600px;
+}
+
+.phone {
+  width: min(390px, 100vw);
+  height: min(844px, 100dvh);
+  background: var(--cream);
+  border-radius: clamp(0px, 44px, 44px);
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 480px) {
+  .phone { border-radius: 32px; }
+}
+
+@media (max-width: 390px) {
+  .phone {
+    border-radius: 0;
+    width: 100vw;
+    height: 100dvh;
+  }
+}
+
+/* ── Screen transitions ── */
+.screen {
+  display: none;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  animation: fadeIn 0.3s ease;
+  flex-direction: column;
+}
+
+.screen.active {
+  display: flex;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Shared screen header ── */
+.screen-header {
+  background: var(--sand);
+  padding: clamp(40px, 12%, 50px) clamp(16px, 4%, 24px) 18px;
+  border-radius: 0 0 22px 22px;
+  flex-shrink: 0;
+}
+
+.screen-header h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(22px, 6vw, 26px);
+  font-weight: 700;
+  color: var(--cream);
+}
+
+.screen-header p {
+  font-size: 11px;
+  color: var(--cream);
+  opacity: 0.7;
+  margin-top: 2px;
+}
+
+/* ── Scroll area ── */
+.scroll-area {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: none;
+  min-height: 0;
+}
+
+.scroll-area::-webkit-scrollbar { display: none; }
+
+/* ── Animations ── */
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}

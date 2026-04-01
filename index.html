@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>WalkDaily</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="WalkDaily">
+  <link rel="apple-touch-icon" href="/public/icons/icon-192.png">
+  <meta name="theme-color" content="#C8B99A">
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+
+  <!-- Styles (order matters) -->
+  <link rel="stylesheet" href="src/styles/base.css">
+  <link rel="stylesheet" href="src/styles/components.css">
+  <link rel="stylesheet" href="src/styles/home.css">
+  <link rel="stylesheet" href="src/styles/habits.css">
+  <link rel="stylesheet" href="src/styles/prayer.css">
+  <link rel="stylesheet" href="src/styles/journal.css">
+</head>
+<body>
+<div class="phone-wrap">
+<div class="phone" id="app">
+
+<!-- ═══════════════════════════════════════════
+     SPLASH
+════════════════════════════════════════════ -->
+<div class="screen active" id="splash">
+  <div style="flex:1"></div>
+  <div class="splash-logo" id="splash-logo-wrap"></div>
+  <div style="text-align:center">
+    <div class="splash-title">WalkDaily</div>
+    <div class="splash-sub">Faith · Habits · Growth</div>
+  </div>
+  <div style="flex:1"></div>
+  <div style="padding:0 8% max(44px,env(safe-area-inset-bottom,44px));width:100%">
+    <button class="btn-primary" onclick="App.show('login')">SIGN IN</button>
+    <button class="btn-ghost"   onclick="App.show('signup')">CREATE AN ACCOUNT</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SIGN UP
+════════════════════════════════════════════ -->
+<div class="screen" id="signup">
+  <div class="auth-top">
+    <div class="auth-logo" id="signup-logo-wrap"></div>
+    <div class="auth-title">WalkDaily</div>
+  </div>
+  <div class="auth-card">
+    <h2>Create Account</h2>
+    <div class="field-group">
+      <label class="field-label">Full Name</label>
+      <input class="field-input" id="signup-name" placeholder="Enter your name..." type="text">
+    </div>
+    <div class="field-group">
+      <label class="field-label">Email</label>
+      <input class="field-input" placeholder="Enter email..." type="email">
+    </div>
+    <div class="field-group">
+      <label class="field-label">Password</label>
+      <input class="field-input" placeholder="Create password..." type="password">
+    </div>
+    <button class="btn-primary btn-signin" onclick="App.doSignup()">CREATE ACCOUNT</button>
+    <button class="btn-ghost" onclick="App.show('login')">ALREADY HAVE AN ACCOUNT? SIGN IN</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     LOGIN
+════════════════════════════════════════════ -->
+<div class="screen" id="login">
+  <div class="auth-top">
+    <div class="auth-logo" id="login-logo-wrap"></div>
+    <div class="auth-title">WalkDaily</div>
+  </div>
+  <div class="auth-card">
+    <h2>Welcome Back</h2>
+    <div class="field-group">
+      <label class="field-label">Email</label>
+      <input class="field-input" id="login-email" placeholder="Enter email..." type="email">
+    </div>
+    <div class="field-group">
+      <label class="field-label">Password</label>
+      <input class="field-input" id="login-pass" placeholder="Enter password..." type="password">
+    </div>
+    <button class="btn-primary btn-signin" onclick="App.doLogin()">SIGN IN</button>
+    <button class="btn-ghost" onclick="App.show('signup')">CREATE AN ACCOUNT</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     HOME
+════════════════════════════════════════════ -->
+<div class="screen" id="home">
+  <div class="home-header">
+    <div class="home-header-row">
+      <div>
+        <div class="home-greeting" id="home-greeting">Good morning,</div>
+        <div class="home-name" id="home-name">Friend</div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:8px">
+        <div class="home-olive" id="home-olive-svg"></div>
+        <button onclick="App.openSectionReorder()" title="Reorder sections" style="background:rgba(255,255,255,.18);border:none;border-radius:7px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;color:var(--cream);opacity:.75;flex-shrink:0;margin-top:3px">⠿</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="home-sections" class="scroll-area" style="padding-bottom:8px">
+
+    <div data-section="verse">
+      <div class="home-verse-card">
+        <div class="verse-tag">✦ Verse of the Day</div>
+        <div class="verse-text" id="home-verse-text">"I can do all things through Christ who strengthens me."</div>
+        <div class="verse-ref"  id="home-verse-ref">— Philippians 4:13</div>
+      </div>
+    </div>
+
+    <div data-section="streaks">
+      <div class="streak-scroll-wrap">
+        <div class="streak-row" id="streak-row"></div>
+      </div>
+    </div>
+
+    <div data-section="mission">
+      <div class="section-title" style="display:flex;align-items:center;justify-content:space-between;padding-right:clamp(14px,4%,20px)">
+        <span>TODAY'S MISSION</span>
+      </div>
+      <div class="mission-card">
+        <div class="mission-label">🎯 Weekly Mission</div>
+        <div class="mission-text" id="home-mission">Buy someone a meal today. Small acts of kindness reflect God's love.</div>
+      </div>
+    </div>
+
+    <div data-section="habits">
+      <div class="section-title" style="display:flex;align-items:center;justify-content:space-between;padding-right:clamp(14px,4%,20px)">
+        <span>DAILY HABITS</span>
+        <span style="font-size:8px;color:var(--sand)">scroll ↕</span>
+      </div>
+      <div class="habit-scroll-wrap" id="habit-list">
+        <div class="habit-item" onclick="App.toggleHabit(this)">
+          <div class="habit-icon-wrap">📖</div><div class="habit-name">Bible Reading</div><div class="habit-check">✓</div>
+        </div>
+        <div class="habit-item" onclick="App.toggleHabit(this)">
+          <div class="habit-icon-wrap">🙏</div><div class="habit-name">Daily Devotional</div><div class="habit-check">✓</div>
+        </div>
+        <div class="habit-item" onclick="App.toggleHabit(this)">
+          <div class="habit-icon-wrap">💧</div><div class="habit-name">Track Water Intake</div><div class="habit-check">✓</div>
+        </div>
+        <div class="habit-item" onclick="App.toggleHabit(this)">
+          <div class="habit-icon-wrap">🏃</div><div class="habit-name">Gym Attendance</div><div class="habit-check">✓</div>
+        </div>
+        <div class="habit-item" onclick="App.toggleHabit(this)">
+          <div class="habit-icon-wrap">😊</div><div class="habit-name">Mood Check-in</div><div class="habit-check">✓</div>
+        </div>
+        <div class="habit-item" onclick="App.toggleHabit(this)">
+          <div class="habit-icon-wrap">🙌</div><div class="habit-name">Prayer Time</div><div class="habit-check">✓</div>
+        </div>
+        <div class="habit-item" onclick="App.toggleHabit(this)">
+          <div class="habit-icon-wrap">🌿</div><div class="habit-name">Gratitude Journal</div><div class="habit-check">✓</div>
+        </div>
+        <div class="habit-item" onclick="App.toggleHabit(this)">
+          <div class="habit-icon-wrap">🍎</div><div class="habit-name">Healthy Eating</div><div class="habit-check">✓</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /#home-sections -->
+
+  <div class="bottom-nav">
+    <button class="nav-btn active" onclick="App.navTo('home')"><span class="nav-icon">🏡</span><span class="nav-label">Home</span></button>
+    <button class="nav-btn"        onclick="App.navTo('habits')"><span class="nav-icon">✅</span><span class="nav-label">Habits</span></button>
+    <button class="nav-btn"        onclick="App.navTo('prayer')"><span class="nav-icon">🙏</span><span class="nav-label">Prayer</span></button>
+    <button class="nav-btn"        onclick="App.navTo('journal')"><span class="nav-icon">📓</span><span class="nav-label">Journal</span></button>
+  </div>
+
+  <!-- Streak sheet -->
+  <div class="overlay" id="streak-overlay" onclick="App.closeAddStreak()"></div>
+  <div class="new-entry-sheet" id="streak-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Add Streak Tracker</div>
+    <div class="field-group">
+      <label class="field-label">Label</label>
+      <input class="field-input" id="new-streak-label" placeholder="e.g. Fasting, Steps...">
+    </div>
+    <div class="field-group">
+      <label class="field-label">Icon</label>
+      <div class="icon-picker-grid" id="streak-icon-picker">
+        <button class="icon-opt selected" onclick="App.pickStreakIcon('⭐',this)">⭐</button>
+        <button class="icon-opt" onclick="App.pickStreakIcon('🔥',this)">🔥</button>
+        <button class="icon-opt" onclick="App.pickStreakIcon('💪',this)">💪</button>
+        <button class="icon-opt" onclick="App.pickStreakIcon('🌿',this)">🌿</button>
+        <button class="icon-opt" onclick="App.pickStreakIcon('✍️',this)">✍️</button>
+        <button class="icon-opt" onclick="App.pickStreakIcon('🎯',this)">🎯</button>
+        <button class="icon-opt" onclick="App.pickStreakIcon('🕊️',this)">🕊️</button>
+        <button class="icon-opt" onclick="App.pickStreakIcon('📿',this)">📿</button>
+        <button class="icon-opt" onclick="App.pickStreakIcon('🌅',this)">🌅</button>
+        <button class="icon-opt" onclick="App.pickStreakIcon('🍎',this)">🍎</button>
+        <button class="icon-opt" onclick="App.pickStreakIcon('🚶',this)">🚶</button>
+        <button class="icon-opt" onclick="App.pickStreakIcon('😊',this)">😊</button>
+        <button class="icon-opt" onclick="App.pickStreakIcon('💊',this)">💊</button>
+        <button class="icon-opt" onclick="App.pickStreakIcon('🧘',this)">🧘</button>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="App.saveStreak()" style="margin-top:7px">ADD STREAK</button>
+  </div>
+
+  <!-- Section reorder sheet -->
+  <div class="overlay" id="section-reorder-overlay" onclick="App.closeSectionReorder()"></div>
+  <div class="new-entry-sheet" id="section-reorder-sheet">
+    <div class="sheet-handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <div class="sheet-title" style="margin-bottom:0">Reorder Sections</div>
+      <button onclick="App.closeSectionReorder()" style="background:none;border:none;font-size:18px;color:var(--text-soft);cursor:pointer">✕</button>
+    </div>
+    <div id="section-reorder-list" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div style="margin-top:14px">
+      <button class="btn-primary" onclick="App.closeSectionReorder()">DONE</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     HABITS
+════════════════════════════════════════════ -->
+<div class="screen" id="habits">
+  <div class="habits-header">
+    <div class="habits-header-row">
+      <div>
+        <h1>My Habits</h1>
+        <p id="habits-date-label">Today's progress</p>
+      </div>
+      <button onclick="App.openAddHabit()" style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.25);border:none;font-size:20px;color:var(--cream);cursor:pointer;display:flex;align-items:center;justify-content:center">+</button>
+    </div>
+  </div>
+
+  <div class="habits-progress-bar-wrap">
+    <div class="habits-progress-label">
+      <span class="habits-progress-title">COMPLETED TODAY</span>
+      <span class="habits-progress-count" id="habits-progress-count">0 / 0</span>
+    </div>
+    <div class="habits-progress-track">
+      <div class="habits-progress-fill" id="habits-progress-fill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="habits-cat-tabs" id="habits-cat-tabs"></div>
+
+  <div class="scroll-area" style="padding-top:4px">
+    <div id="habits-list-content"></div>
+    <div style="height:20px"></div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-btn"        onclick="App.navTo('home')"><span class="nav-icon">🏡</span><span class="nav-label">Home</span></button>
+    <button class="nav-btn active" onclick="App.navTo('habits')"><span class="nav-icon">✅</span><span class="nav-label">Habits</span></button>
+    <button class="nav-btn"        onclick="App.navTo('prayer')"><span class="nav-icon">🙏</span><span class="nav-label">Prayer</span></button>
+    <button class="nav-btn"        onclick="App.navTo('journal')"><span class="nav-icon">📓</span><span class="nav-label">Journal</span></button>
+  </div>
+
+  <!-- Add Habit sheet -->
+  <div class="overlay" id="add-habit-overlay" onclick="App.closeAddHabit()"></div>
+  <div class="new-entry-sheet" id="add-habit-sheet" style="max-height:88%">
+    <div class="sheet-handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <div class="sheet-title" style="margin-bottom:0" id="add-habit-sheet-title">New Habit</div>
+      <button onclick="App.closeAddHabit()" style="background:none;border:none;font-size:18px;color:var(--text-soft);cursor:pointer">✕</button>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Habit Name</label>
+      <input class="field-input" id="new-habit-name" placeholder="e.g. Morning Prayer, Walk 30 min...">
+    </div>
+    <div class="field-group">
+      <label class="field-label">Icon</label>
+      <div class="icon-picker-grid" id="habit-icon-picker" style="grid-template-columns:repeat(7,1fr)">
+        <button class="icon-opt selected" onclick="App.pickHabitIcon('🙏',this)">🙏</button>
+        <button class="icon-opt" onclick="App.pickHabitIcon('📖',this)">📖</button>
+        <button class="icon-opt" onclick="App.pickHabitIcon('✝️',this)">✝️</button>
+        <button class="icon-opt" onclick="App.pickHabitIcon('🕊️',this)">🕊️</button>
+        <button class="icon-opt" onclick="App.pickHabitIcon('🌅',this)">🌅</button>
+        <button class="icon-opt" onclick="App.pickHabitIcon('📿',this)">📿</button>
+        <button class="icon-opt" onclick="App.pickHabitIcon('🎶',this)">🎶</button>
+        <button class="icon-opt" onclick="App.pickHabitIcon('🏃',this)">🏃</button>
+        <button class="icon-opt" onclick="App.pickHabitIcon('💪',this)">💪</button>
+        <button class="icon-opt" onclick="App.pickHabitIcon('🧘',this)">🧘</button>
+        <button class="icon-opt" onclick="App.pickHabitIcon('💧',this)">💧</button>
+        <button class="icon-opt" onclick="App.pickHabitIcon('🍎',this)">🍎</button>
+        <button class="icon-opt" onclick="App.pickHabitIcon('🚶',this)">🚶</button>
+        <button class="icon-opt" onclick="App.pickHabitIcon('🏋️',this)">🏋️</button>
+        <button class="icon-opt" onclick="App.pickHabitIcon('😴',this)">😴</button>
+        <button class="icon-opt" onclick="App.pickHabitIcon('😊',this)">😊</button>
+        <button class="icon-opt" onclick="App.pickHabitIcon('✍️',this)">✍️</button>
+        <button class="icon-opt" onclick="App.pickHabitIcon('🎯',this)">🎯</button>
+        <button class="icon-opt" onclick="App.pickHabitIcon('🌿',this)">🌿</button>
+        <button class="icon-opt" onclick="App.pickHabitIcon('🧠',this)">🧠</button>
+        <button class="icon-opt" onclick="App.pickHabitIcon('💬',this)">💬</button>
+      </div>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Category</label>
+      <div class="habit-cat-selector" id="habit-cat-selector"></div>
+    </div>
+    <button class="btn-primary" id="save-habit-btn" onclick="App.saveHabit()" style="margin-top:8px;margin-bottom:0">ADD HABIT</button>
+  </div>
+
+  <!-- Habit action sheet -->
+  <div class="overlay" id="habit-action-overlay" onclick="App.closeHabitAction()"></div>
+  <div class="new-entry-sheet" id="habit-action-sheet">
+    <div class="sheet-handle"></div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+      <div id="habit-action-icon" style="width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;background:var(--sand-light)"></div>
+      <div id="habit-action-name" style="font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:var(--text-dark)"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button onclick="App.editHabitFromAction()"   style="width:100%;padding:12px;background:var(--cream);border:1.5px solid var(--sand-light);border-radius:11px;font-family:'Lato',sans-serif;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-dark);cursor:pointer;text-align:left;padding-left:16px">✏️  Edit Habit</button>
+      <button onclick="App.deleteHabitFromAction()" style="width:100%;padding:12px;background:#FFF0EE;border:1.5px solid #F0B0A0;border-radius:11px;font-family:'Lato',sans-serif;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#C04040;cursor:pointer;text-align:left;padding-left:16px">🗑  Delete Habit</button>
+    </div>
+  </div>
+
+  <!-- Manage categories sheet -->
+  <div class="overlay" id="habit-cat-manager-overlay" onclick="App.closeHabitCatManager()"></div>
+  <div class="new-entry-sheet" id="habit-cat-manager-sheet">
+    <div class="sheet-handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <div class="sheet-title" style="margin-bottom:0">Manage Categories</div>
+      <button onclick="App.closeHabitCatManager()" style="background:none;border:none;font-size:18px;color:var(--text-soft);cursor:pointer">✕</button>
+    </div>
+    <!-- ALL row — permanent, never deletable -->
+    <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--sand-light)">
+      <div class="habit-cat-option-dot" style="background:var(--sand);flex-shrink:0"></div>
+      <div style="flex:1;font-size:13px;font-weight:700;color:var(--text-dark)">All Habits</div>
+      <span style="font-size:11px;color:var(--text-soft)">always shown</span>
+      <button style="background:none;border:none;font-size:15px;color:var(--sand-light);cursor:default;padding:2px 4px" disabled>🗑</button>
+    </div>
+    <div id="habit-cat-manager-list"></div>
+    <div style="margin-top:14px">
+      <label class="field-label" style="margin-bottom:6px">ADD CATEGORY</label>
+      <input class="field-input" id="new-habit-cat-name" placeholder="Category name..." style="margin-bottom:10px">
+      <button class="btn-primary" onclick="App.addHabitCat()" style="margin-bottom:0">+ ADD</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PRAYER
+════════════════════════════════════════════ -->
+<div class="screen" id="prayer">
+  <div class="screen-header"><h1>Prayer Journal</h1><p>All your prayers in one place</p></div>
+  <div class="scroll-area">
+    <button class="profiles-link-btn" onclick="App.goToProfiles()">
+      <div class="profiles-link-icon">🙍</div>
+      <div class="profiles-link-text">
+        <div class="profiles-link-title">Prayer Profiles</div>
+        <div class="profiles-link-sub">View &amp; manage all prayer profiles</div>
+      </div>
+      <div class="profiles-link-arrow">›</div>
+    </button>
+    <div class="prayer-legend-row">
+      <div class="prayer-legend-dot" style="background:var(--sand)"></div><span class="prayer-legend-label">In Progress</span>
+      <div class="prayer-legend-dot" style="background:var(--green)"></div><span class="prayer-legend-label">Answered</span>
+      <div class="prayer-legend-dot" style="background:var(--text-soft)"></div><span class="prayer-legend-label">Archived</span>
+      <button class="prayer-info-btn" onclick="App.openColorLegend()">i</button>
+    </div>
+    <div class="prayer-status-tabs">
+      <button class="prayer-status-tab active" onclick="App.switchPrayerStatus('in-progress',this)">In Progress<span class="tab-count" id="count-in-progress">0</span></button>
+      <button class="prayer-status-tab" onclick="App.switchPrayerStatus('answered',this)">Answered<span class="tab-count" id="count-answered">0</span></button>
+      <button class="prayer-status-tab" onclick="App.switchPrayerStatus('archived',this)">Archived<span class="tab-count" id="count-archived">0</span></button>
+    </div>
+    <div id="prayer-status-content"></div>
+    <div style="height:14px"></div>
+  </div>
+  <button class="fab" onclick="App.openNewPrayer()">+</button>
+
+  <div class="bottom-nav">
+    <button class="nav-btn"        onclick="App.navTo('home')"><span class="nav-icon">🏡</span><span class="nav-label">Home</span></button>
+    <button class="nav-btn"        onclick="App.navTo('habits')"><span class="nav-icon">✅</span><span class="nav-label">Habits</span></button>
+    <button class="nav-btn active" onclick="App.navTo('prayer')"><span class="nav-icon">🙏</span><span class="nav-label">Prayer</span></button>
+    <button class="nav-btn"        onclick="App.navTo('journal')"><span class="nav-icon">📓</span><span class="nav-label">Journal</span></button>
+  </div>
+
+  <div class="overlay" id="legend-overlay" onclick="App.closeColorLegend()"></div>
+  <div class="color-legend-sheet" id="color-legend-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" style="font-size:17px">Prayer Color Guide</div>
+    <div class="legend-item"><div class="legend-color-circle" style="background:var(--sand)"></div><div><div class="legend-item-title">🟤 Sandy — In Progress</div><div class="legend-item-desc">Active prayers you are currently believing for.</div></div></div>
+    <div class="legend-item"><div class="legend-color-circle" style="background:var(--green)"></div><div><div class="legend-item-title">🟢 Green — Answered</div><div class="legend-item-desc">God answered this prayer! Profiles fully answered show a green ring.</div></div></div>
+    <div class="legend-item"><div class="legend-color-circle" style="background:var(--text-soft)"></div><div><div class="legend-item-title">⚪ Grey — Archived</div><div class="legend-item-desc">Prayers kept for memory. Can be restored anytime.</div></div></div>
+    <div class="legend-item"><div class="legend-color-circle" style="background:var(--gold-btn)"></div><div><div class="legend-item-title">🟡 Gold — Recently Updated</div><div class="legend-item-desc">Profiles with a request added in the last 48 hours.</div></div></div>
+  </div>
+
+  <div class="overlay" id="prayer-overlay" onclick="App.closePrayerSheet()"></div>
+  <div class="new-entry-sheet" id="prayer-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Add Prayer</div>
+    <div class="field-group">
+      <label class="field-label">Prayer Request</label>
+      <textarea class="sheet-textarea" id="new-prayer-req" placeholder="What would you like to pray for..."></textarea>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Link to Profile (optional)</label>
+      <div class="group-selector" id="prayer-profile-link-row"></div>
+    </div>
+    <button class="btn-primary" onclick="App.savePrayerRequest()">ADD PRAYER</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PRAYER PROFILES
+════════════════════════════════════════════ -->
+<div class="screen" id="prayer-profiles">
+  <div class="profiles-back-header">
+    <button class="profiles-back-btn" onclick="App.navTo('prayer')">‹</button>
+    <div class="profiles-back-title">Prayer Profiles</div>
+    <button class="reorder-btn" id="reorder-btn" onclick="App.toggleReorderMode()">Reorder</button>
+  </div>
+  <div class="prayer-group-tabs" id="prayer-group-tabs"></div>
+  <div class="scroll-area" style="padding-top:4px">
+    <div id="prayer-groups-container"></div>
+    <div id="cat-reorder-list" style="display:none;padding:0 clamp(14px,4%,20px)"></div>
+    <div style="height:20px"></div>
+  </div>
+  <button class="fab" onclick="App.openNewProfile()">+</button>
+
+  <!-- Add profile sheet -->
+  <div class="overlay" id="profile-add-overlay" onclick="App.closeNewProfile()"></div>
+  <div class="new-entry-sheet" id="profile-add-sheet" style="max-height:85%">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Add Prayer Profile</div>
+    <div class="field-group">
+      <label class="field-label">Name</label>
+      <input class="field-input" id="new-prayer-person" placeholder="Who are you praying for?">
+    </div>
+    <div class="field-group">
+      <label class="field-label">Emoji</label>
+      <div class="icon-picker-grid" id="profile-emoji-picker">
+        <button class="icon-opt selected" onclick="App.pickProfileEmoji('🙏',this)">🙏</button>
+        <button class="icon-opt" onclick="App.pickProfileEmoji('👨',this)">👨</button>
+        <button class="icon-opt" onclick="App.pickProfileEmoji('👩',this)">👩</button>
+        <button class="icon-opt" onclick="App.pickProfileEmoji('👧',this)">👧</button>
+        <button class="icon-opt" onclick="App.pickProfileEmoji('👦',this)">👦</button>
+        <button class="icon-opt" onclick="App.pickProfileEmoji('👴',this)">👴</button>
+        <button class="icon-opt" onclick="App.pickProfileEmoji('👵',this)">👵</button>
+        <button class="icon-opt" onclick="App.pickProfileEmoji('💛',this)">💛</button>
+        <button class="icon-opt" onclick="App.pickProfileEmoji('🙋',this)">🙋</button>
+        <button class="icon-opt" onclick="App.pickProfileEmoji('✝️',this)">✝️</button>
+        <button class="icon-opt" onclick="App.pickProfileEmoji('⛪',this)">⛪</button>
+        <button class="icon-opt" onclick="App.pickProfileEmoji('💼',this)">💼</button>
+        <button class="icon-opt" onclick="App.pickProfileEmoji('✨',this)">✨</button>
+        <button class="icon-opt" onclick="App.pickProfileEmoji('🌍',this)">🌍</button>
+      </div>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Group</label>
+      <div class="group-selector" id="profile-cat-selector"></div>
+      <button onclick="App.openNewCategory()" style="margin-top:7px;padding:5px 11px;border-radius:20px;border:1.5px dashed var(--sand-light);background:transparent;font-family:'Lato',sans-serif;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-soft);cursor:pointer">+ New Category</button>
+    </div>
+    <div class="field-group">
+      <label class="field-label">First Prayer Request (optional)</label>
+      <textarea class="sheet-textarea" id="new-profile-req" placeholder="Add an initial prayer request..."></textarea>
+    </div>
+    <button class="btn-primary" onclick="App.saveProfile()">ADD PROFILE</button>
+  </div>
+
+  <!-- Add category sheet -->
+  <div class="overlay" id="cat-overlay" onclick="App.closeNewCategory()"></div>
+  <div class="new-entry-sheet" id="cat-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">New Category</div>
+    <div class="field-group">
+      <label class="field-label">Category Name</label>
+      <input class="field-input" id="new-cat-name" placeholder="e.g. Neighbors, Ministry...">
+    </div>
+    <div class="field-group">
+      <label class="field-label">Icon</label>
+      <div class="icon-picker-grid" id="cat-icon-picker">
+        <button class="icon-opt selected" onclick="App.pickCatIcon('🌟',this)">🌟</button>
+        <button class="icon-opt" onclick="App.pickCatIcon('🏘️',this)">🏘️</button>
+        <button class="icon-opt" onclick="App.pickCatIcon('🌍',this)">🌍</button>
+        <button class="icon-opt" onclick="App.pickCatIcon('🎓',this)">🎓</button>
+        <button class="icon-opt" onclick="App.pickCatIcon('💊',this)">💊</button>
+        <button class="icon-opt" onclick="App.pickCatIcon('🏥',this)">🏥</button>
+        <button class="icon-opt" onclick="App.pickCatIcon('🕊️',this)">🕊️</button>
+        <button class="icon-opt" onclick="App.pickCatIcon('🙌',this)">🙌</button>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="App.saveNewCategory()">CREATE CATEGORY</button>
+  </div>
+
+  <!-- Prayer detail sheet -->
+  <div class="overlay" id="detail-overlay" onclick="App.closePrayerDetail()"></div>
+  <div class="prayer-detail-sheet" id="prayer-detail-sheet">
+    <div class="sheet-handle"></div>
+    <div class="prayer-detail-header">
+      <div class="prayer-detail-avatar" id="detail-avatar"></div>
+      <div>
+        <div class="prayer-detail-name"  id="detail-name"></div>
+        <div class="prayer-detail-group" id="detail-group"></div>
+      </div>
+    </div>
+    <div id="detail-requests"></div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <input class="field-input" id="detail-new-req" placeholder="Add a prayer request..." style="flex:1">
+      <button onclick="App.addDetailRequest()" style="padding:11px 14px;background:var(--gold-btn);border:none;border-radius:10px;color:var(--cream);font-family:'Lato',sans-serif;font-size:12px;font-weight:700;cursor:pointer">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     JOURNAL
+════════════════════════════════════════════ -->
+<div class="screen" id="journal">
+  <div class="screen-header"><h1>Journal</h1><p>Notes, reflections &amp; gratitude</p></div>
+  <div class="tag-filter-bar">
+    <div class="tag-filter-title">FILTER BY TAG</div>
+    <div class="tag-filter-row" id="tag-filter-row"></div>
+  </div>
+  <div id="journal-tab-area">
+    <div class="journal-tabs" style="align-items:stretch">
+      <div id="journal-tabs-row" style="display:flex;flex:1;min-width:0"></div>
+      <button onclick="App.openFolderManager()" title="Manage folders" style="flex-shrink:0;background:none;border:none;border-bottom:2px solid var(--sand-light);padding:0 10px 2px;cursor:pointer;font-size:14px;color:var(--text-soft);opacity:.7;transition:opacity .15s" onmouseenter="this.style.opacity=1" onmouseleave="this.style.opacity='.7'">✎</button>
+    </div>
+  </div>
+  <div class="scroll-area" style="padding-top:8px">
+    <div id="journal-content"></div>
+    <div style="height:14px"></div>
+  </div>
+  <button class="fab" onclick="App.openJournalAction()">+</button>
+
+  <div class="bottom-nav">
+    <button class="nav-btn"        onclick="App.navTo('home')"><span class="nav-icon">🏡</span><span class="nav-label">Home</span></button>
+    <button class="nav-btn"        onclick="App.navTo('habits')"><span class="nav-icon">✅</span><span class="nav-label">Habits</span></button>
+    <button class="nav-btn"        onclick="App.navTo('prayer')"><span class="nav-icon">🙏</span><span class="nav-label">Prayer</span></button>
+    <button class="nav-btn active" onclick="App.navTo('journal')"><span class="nav-icon">📓</span><span class="nav-label">Journal</span></button>
+  </div>
+
+  <div class="overlay" id="jaction-overlay" onclick="App.closeJournalAction()"></div>
+  <div class="journal-action-sheet" id="journal-action-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" style="font-size:17px;margin-bottom:4px">Add to Journal</div>
+    <div class="journal-action-btn" onclick="App.closeJournalAction();App.openPhotoJournalSheet()">
+      <div class="journal-action-icon">📷</div>
+      <div><div class="journal-action-title">Upload Photo</div><div class="journal-action-desc">Save a photo of handwritten notes or a meaningful moment</div></div>
+    </div>
+    <div class="journal-action-btn" onclick="App.closeJournalAction();App.openJournalEditor()">
+      <div class="journal-action-icon">✍️</div>
+      <div><div class="journal-action-title">Create New Entry</div><div class="journal-action-desc">Rich notes editor with text formatting &amp; drawing annotations</div></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="journal-overlay" onclick="App.closeJournalSheet()"></div>
+  <div class="new-entry-sheet" id="journal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Upload Photo Notes</div>
+    <div class="field-group">
+      <label class="field-label">Title</label>
+      <input class="field-input" id="new-journal-title" placeholder="Entry title...">
+    </div>
+    <div class="field-group">
+      <label class="field-label">Folder</label>
+      <div class="folder-selector" id="folder-selector"></div>
+    </div>
+    <div class="field-group">
+      <label class="field-label">📷 Photo</label>
+      <div class="photo-upload-area" onclick="App.triggerPhotoInput()">
+        <input type="file" id="photo-input" accept="image/*" onchange="App.handlePhotoUpload(event)" style="display:none">
+        <div id="photo-placeholder" style="color:var(--text-soft);font-size:12px">Tap to upload a photo of your notes 📸</div>
+        <img id="photo-preview" class="photo-upload-preview">
+      </div>
+    </div>
+    <div class="field-group">
+      <label class="field-label">🏷 Tag</label>
+      <input class="field-input" id="new-tag-name" placeholder="Tag name..." style="margin-bottom:7px">
+      <div class="color-picker-row" id="color-picker">
+        <div class="color-swatch selected" style="background:#C47060" onclick="this.closest('.color-picker-row').querySelectorAll('.color-swatch').forEach(s=>s.classList.remove('selected'));this.classList.add('selected')"></div>
+        <div class="color-swatch" style="background:#A08050" onclick="this.closest('.color-picker-row').querySelectorAll('.color-swatch').forEach(s=>s.classList.remove('selected'));this.classList.add('selected')"></div>
+        <div class="color-swatch" style="background:#5B8C6A" onclick="this.closest('.color-picker-row').querySelectorAll('.color-swatch').forEach(s=>s.classList.remove('selected'));this.classList.add('selected')"></div>
+        <div class="color-swatch" style="background:#6B7B3A" onclick="this.closest('.color-picker-row').querySelectorAll('.color-swatch').forEach(s=>s.classList.remove('selected'));this.classList.add('selected')"></div>
+        <div class="color-swatch" style="background:#6A7FA8" onclick="this.closest('.color-picker-row').querySelectorAll('.color-swatch').forEach(s=>s.classList.remove('selected'));this.classList.add('selected')"></div>
+        <div class="color-swatch" style="background:#9B6FAB" onclick="this.closest('.color-picker-row').querySelectorAll('.color-swatch').forEach(s=>s.classList.remove('selected'));this.classList.add('selected')"></div>
+        <div class="color-swatch" style="background:#C8A45A" onclick="this.closest('.color-picker-row').querySelectorAll('.color-swatch').forEach(s=>s.classList.remove('selected'));this.classList.add('selected')"></div>
+        <div class="color-swatch" style="background:#A08878" onclick="this.closest('.color-picker-row').querySelectorAll('.color-swatch').forEach(s=>s.classList.remove('selected'));this.classList.add('selected')"></div>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="App.saveJournalPhoto()" style="margin-top:5px">SAVE</button>
+  </div>
+</div>
+
+<!-- Folder manager sheet -->
+<div class="overlay" id="folder-manager-overlay" onclick="App.closeFolderManager()"></div>
+<div class="new-entry-sheet" id="folder-manager-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-title">Manage Folders</div>
+  <div id="folder-manager-list"></div>
+  <div style="margin-top:14px">
+    <input class="field-input" id="new-folder-name" placeholder="New folder name..." onkeydown="if(event.key==='Enter')App.addFolder()">
+    <button class="btn-primary" onclick="App.addFolder()" style="width:100%;margin-top:8px">+ ADD</button>
+  </div>
+  <button class="btn-ghost" onclick="App.closeFolderManager()" style="width:100%;margin-top:12px">DONE</button>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     JOURNAL EDITOR
+════════════════════════════════════════════ -->
+<div class="screen" id="journal-editor">
+  <div style="background:var(--sand);padding:clamp(40px,12%,50px) clamp(14px,4%,20px) 10px;border-radius:0 0 20px 20px;display:flex;align-items:flex-end;gap:10px;flex-shrink:0">
+    <button onclick="App.saveJournalEntry()" style="background:rgba(255,255,255,.25);border:none;border-radius:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:17px;color:var(--cream);flex-shrink:0">‹</button>
+    <div id="editor-header-label" style="font-family:'Playfair Display',serif;font-size:clamp(18px,5vw,22px);font-weight:700;color:var(--cream);flex:1">New Entry</div>
+    <button id="editor-delete-btn" onclick="App.deleteJournalEntry()" style="display:none;padding:5px 10px;background:rgba(180,60,60,.35);border:none;border-radius:9px;font-family:'Lato',sans-serif;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--cream);cursor:pointer;align-items:center;gap:4px">🗑 Delete</button>
+    <button onclick="App.saveJournalEntry()" style="padding:5px 12px;background:var(--gold-btn);border:none;border-radius:9px;font-family:'Lato',sans-serif;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--cream);cursor:pointer">SAVE</button>
+  </div>
+
+  <div class="editor-toolbar">
+    <button class="editor-toolbar-btn" onclick="App.execFmt('bold')"><b>B</b></button>
+    <button class="editor-toolbar-btn" onclick="App.execFmt('italic')"><i>I</i></button>
+    <button class="editor-toolbar-btn" onclick="App.execFmt('underline')"><u>U</u></button>
+    <div class="editor-toolbar-sep"></div>
+    <button class="editor-toolbar-btn" onclick="App.execFmt('insertUnorderedList')">• List</button>
+    <button class="editor-toolbar-btn" onclick="App.execFmt('insertOrderedList')">1. List</button>
+    <div class="editor-toolbar-sep"></div>
+    <button class="editor-toolbar-btn" id="draw-toggle-btn" onclick="App.toggleDraw()">✏️ Draw</button>
+    <button class="editor-toolbar-btn" onclick="App.clearCanvas()">🗑 Clear</button>
+  </div>
+
+  <div style="padding:10px clamp(14px,4%,20px) 0;flex-shrink:0">
+    <div style="font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-soft);margin-bottom:5px">NOTE NAME</div>
+    <input class="editor-title-input" id="editor-title" placeholder="Give this note a name..." style="padding:0 0 8px;border-bottom:1.5px solid var(--sand-light);width:100%;font-size:clamp(16px,5vw,20px);">
+  </div>
+
+  <!-- Tag row -->
+  <div style="padding:8px clamp(14px,4%,20px) 0;flex-shrink:0">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+      <span style="font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-soft)">TAGS</span>
+      <button onclick="App.openTagManager()" style="font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 9px;border-radius:8px;border:1.5px solid var(--sand-light);background:transparent;color:var(--text-soft);cursor:pointer;font-family:'Lato',sans-serif">+ Manage Tags</button>
+    </div>
+    <div id="editor-tag-chips" style="display:flex;gap:6px;flex-wrap:wrap;min-height:24px"></div>
+  </div>
+
+  <!-- Folder selector -->
+  <div style="padding:8px clamp(14px,4%,20px) 0;display:flex;gap:7px;align-items:center;flex-shrink:0;flex-wrap:wrap">
+    <div class="folder-selector" id="editor-folder-selector"></div>
+  </div>
+
+  <div class="editor-canvas-wrap">
+    <div id="editor-body" class="editor-text" contenteditable="true" placeholder="Start writing your notes..."></div>
+    <canvas id="draw-canvas" class="draw-canvas"></canvas>
+  </div>
+
+  <div class="editor-bottom-bar" id="draw-toolbar" style="display:none">
+    <span style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-soft)">COLOR</span>
+    <div class="draw-color-btn active-color" style="background:#3A3028" onclick="App.setDrawColor('#3A3028',this)"></div>
+    <div class="draw-color-btn" style="background:#C47060" onclick="App.setDrawColor('#C47060',this)"></div>
+    <div class="draw-color-btn" style="background:#5B8C6A" onclick="App.setDrawColor('#5B8C6A',this)"></div>
+    <div class="draw-color-btn" style="background:#6A7FA8" onclick="App.setDrawColor('#6A7FA8',this)"></div>
+    <div class="draw-color-btn" style="background:#C8A45A" onclick="App.setDrawColor('#C8A45A',this)"></div>
+    <span style="margin-left:6px;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-soft)">SIZE</span>
+    <button class="draw-size-btn active-size" onclick="App.setDrawSize(2,this)">Thin</button>
+    <button class="draw-size-btn" onclick="App.setDrawSize(5,this)">Med</button>
+    <button class="draw-size-btn" onclick="App.setDrawSize(10,this)">Thick</button>
+    <button class="draw-size-btn" style="margin-left:4px" onclick="App.setEraser()">Eraser</button>
+  </div>
+
+  <!-- Tag manager sheet -->
+  <div class="overlay" id="tag-manager-overlay" onclick="App.closeTagManager()" style="z-index:35"></div>
+  <div class="new-entry-sheet" id="tag-manager-sheet" style="z-index:40;max-height:85%">
+    <div class="sheet-handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <div class="sheet-title" style="margin-bottom:0">Manage Tags</div>
+      <button onclick="App.closeTagManager()" style="background:none;border:none;font-size:18px;color:var(--text-soft);cursor:pointer">✕</button>
+    </div>
+    <div style="background:var(--cream);border-radius:12px;padding:12px 14px;margin-bottom:14px">
+      <div style="font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-soft);margin-bottom:8px">CREATE NEW TAG</div>
+      <input class="field-input" id="new-tag-name-input" placeholder="Tag name..." style="margin-bottom:10px">
+      <div style="font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-soft);margin-bottom:7px">PICK A COLOR</div>
+      <div id="tag-color-palette" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px"></div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:10px">
+        <label style="font-size:10px;font-weight:700;color:var(--text-soft);letter-spacing:1px;text-transform:uppercase">CUSTOM</label>
+        <input type="color" id="tag-custom-color" value="#C47060" onchange="App.pickTagColor(this.value)" style="width:32px;height:32px;border-radius:8px;border:1.5px solid var(--sand-light);cursor:pointer;padding:2px;background:transparent">
+        <div id="tag-color-preview" style="width:32px;height:32px;border-radius:8px;background:#C47060;border:2px solid var(--text-dark);flex-shrink:0"></div>
+      </div>
+      <button class="btn-primary" onclick="App.createTag()" style="margin-top:12px;margin-bottom:0">CREATE TAG</button>
+    </div>
+    <div style="font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-soft);margin-bottom:8px">YOUR TAGS</div>
+    <div id="tag-manager-list"></div>
+  </div>
+</div>
+
+</div><!-- .phone -->
+</div><!-- .phone-wrap -->
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════════════════════════════════
+     APP BOOTSTRAP
+     Imports all modules and exposes a global
+     App object so onclick handlers work.
+════════════════════════════════════════════ -->
+<script type="module">
+  import * as Data    from './src/js/data.js';
+  import * as Nav     from './src/js/nav.js';
+  import * as Home    from './src/js/home.js';
+  import * as Prayer  from './src/js/prayer.js';
+  import * as Journal from './src/js/journal.js';
+  import * as Habits  from './src/js/habits.js';
+
+  // Expose all functions globally so inline onclick="" attributes can call them
+  window.App = {
+    // Nav
+    show:    Nav.show,
+    navTo:   Nav.navTo,
+    doSignup: Nav.doSignup,
+    doLogin:  Nav.doLogin,
+
+    // Home
+    toggleHabit:        Home.toggleHabit,
+    renderStreakRibbon:  Home.renderStreakRibbon,
+    openAddStreak:      Home.openAddStreak,
+    closeAddStreak:     Home.closeAddStreak,
+    pickStreakIcon:      Home.pickStreakIcon,
+    saveStreak:         Home.saveStreak,
+    openSectionReorder:  Home.openSectionReorder,
+    closeSectionReorder: Home.closeSectionReorder,
+
+    // Prayer
+    openColorLegend:    Prayer.openColorLegend,
+    closeColorLegend:   Prayer.closeColorLegend,
+    switchPrayerStatus: Prayer.switchPrayerStatus,
+    openNewPrayer:      Prayer.openNewPrayer,
+    closePrayerSheet:   Prayer.closePrayerSheet,
+    savePrayerRequest:  Prayer.savePrayerRequest,
+    changeReqStatus:    Prayer.changeReqStatus,
+    undoReqStatus:      Prayer.undoReqStatus,
+    goToProfiles:       Prayer.goToProfiles,
+    toggleReorderMode:  Prayer.toggleReorderMode,
+    openNewProfile:     Prayer.openNewProfile,
+    closeNewProfile:    Prayer.closeNewProfile,
+    pickProfileEmoji:   Prayer.pickProfileEmoji,
+    saveProfile:        Prayer.saveProfile,
+    openNewCategory:    Prayer.openNewCategory,
+    closeNewCategory:   Prayer.closeNewCategory,
+    pickCatIcon:        Prayer.pickCatIcon,
+    saveNewCategory:    Prayer.saveNewCategory,
+    addDetailRequest:   Prayer.addDetailRequest,
+    closePrayerDetail:  Prayer.closePrayerDetail,
+    markDetailAnswered: Prayer.markDetailAnswered,
+    markDetailArchived: Prayer.markDetailArchived,
+
+    // Journal
+    switchJTab:          Journal.switchJTab,
+    openFolderManager:   Journal.openFolderManager,
+    closeFolderManager:  Journal.closeFolderManager,
+    addFolder:           Journal.addFolder,
+    openJournalAction:   Journal.openJournalAction,
+    closeJournalAction:  Journal.closeJournalAction,
+    openPhotoJournalSheet: Journal.openPhotoJournalSheet,
+    closeJournalSheet:   Journal.closeJournalSheet,
+    triggerPhotoInput:   Journal.triggerPhotoInput,
+    handlePhotoUpload:   Journal.handlePhotoUpload,
+    selectFolder:        Journal.selectFolder,
+    saveJournalPhoto:    Journal.saveJournalPhoto,
+    openJournalEditor:   Journal.openJournalEditor,
+    selectEditorFolder:  Journal.selectEditorFolder,
+    saveJournalEntry:    Journal.saveJournalEntry,
+    deleteJournalEntry:  Journal.deleteJournalEntry,
+    execFmt:             Journal.execFmt,
+    toggleDraw:          Journal.toggleDraw,
+    clearCanvas:         Journal.clearCanvas,
+    setDrawColor:        Journal.setDrawColor,
+    setDrawSize:         Journal.setDrawSize,
+    setEraser:           Journal.setEraser,
+    openTagManager:      Journal.openTagManager,
+    closeTagManager:     Journal.closeTagManager,
+    pickTagColor:        Journal.pickTagColor,
+    createTag:           Journal.createTag,
+    renderEditorTagChips: Journal.renderEditorTagChips,
+
+    // Habits
+    renderHabits:          Habits.renderHabits,
+    renderHabitCatTabs:    Habits.renderHabitCatTabs,
+    switchHabitsTab:       Habits.switchHabitsTab,
+    openAddHabit:          Habits.openAddHabit,
+    closeAddHabit:         Habits.closeAddHabit,
+    pickHabitIcon:         Habits.pickHabitIcon,
+    selectHabitCat:        Habits.selectHabitCat,
+    saveHabit:             Habits.saveHabit,
+    closeHabitAction:      Habits.closeHabitAction,
+    editHabitFromAction:   Habits.editHabitFromAction,
+    deleteHabitFromAction: Habits.deleteHabitFromAction,
+    openHabitCatManager:   Habits.openHabitCatManager,
+    closeHabitCatManager:  Habits.closeHabitCatManager,
+    addHabitCat:           Habits.addHabitCat,
+  };
+
+  // ── Init ──────────────────────────────────────────────────
+  (function init() {
+    // Restore persisted state before anything else
+    Data.loadState();
+
+    // Inject SVG assets
+    ['splash-logo-wrap', 'signup-logo-wrap', 'login-logo-wrap'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = Data.FOOTPRINTS_SVG;
+    });
+    document.getElementById('home-olive-svg').innerHTML = Data.OLIVE_SVG;
+
+    // Greeting & daily content
+    const h = new Date().getHours();
+    const greeting = h < 12 ? 'Good morning,' : h < 17 ? 'Good afternoon,' : 'Good evening,';
+    document.getElementById('home-greeting').textContent = greeting;
+    document.getElementById('home-name').textContent = Data.userName;
+
+    const d = new Date().getDate() - 1;
+    const verse   = Data.DAILY_VERSES[d % Data.DAILY_VERSES.length];
+    const mission = Data.WEEKLY_MISSIONS[Math.floor(d / 7) % Data.WEEKLY_MISSIONS.length];
+    document.getElementById('home-verse-text').textContent = `"${verse.text}"`;
+    document.getElementById('home-verse-ref').textContent  = `— ${verse.ref}`;
+    document.getElementById('home-mission').textContent    = `${mission.title}: ${mission.text}`;
+
+    // Build tag registry
+    Data.rebuildTagRegistry();
+
+    // Render data-driven components
+    Home.renderStreakRibbon();
+    Home.applyHomeSectionOrder();
+    Habits.renderHabitCatTabs();
+    Habits.renderHabits();
+    Prayer.renderPrayerStatus();
+    Journal.renderJournal();
+  })();
+</script>
+
+<!-- Service Worker -->
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then(r  => console.log('SW registered'))
+        .catch(e => console.log('SW failed:', e));
+    });
+  }
+</script>
+</body>
+</html>

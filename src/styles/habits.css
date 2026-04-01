@@ -1,0 +1,267 @@
+/* ============================================================
+   habits.css — Habits screen: header, progress bar,
+                category tabs, habit rows, add/edit sheets
+   ============================================================ */
+
+#habits { background: var(--cream); }
+
+/* ── Header ── */
+.habits-header {
+  background: var(--sand);
+  padding: clamp(40px, 12%, 50px) clamp(16px, 5%, 24px) 18px;
+  border-radius: 0 0 22px 22px;
+  flex-shrink: 0;
+}
+
+.habits-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.habits-header h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(22px, 6vw, 26px);
+  font-weight: 700;
+  color: var(--cream);
+}
+
+.habits-header p {
+  font-size: 11px;
+  color: var(--cream);
+  opacity: 0.7;
+  margin-top: 2px;
+}
+
+/* ── Progress bar ── */
+.habits-progress-bar-wrap {
+  margin: 12px clamp(14px, 4%, 20px) 0;
+  background: var(--white);
+  border-radius: 13px;
+  padding: 12px 15px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.07);
+  flex-shrink: 0;
+}
+
+.habits-progress-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 7px;
+}
+
+.habits-progress-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-mid);
+}
+
+.habits-progress-count {
+  font-family: 'Playfair Display', serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--sand-dark);
+}
+
+.habits-progress-track {
+  height: 8px;
+  background: var(--sand-light);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.habits-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--sand), var(--gold-btn));
+  border-radius: 4px;
+  transition: width 0.5s ease;
+}
+
+/* ── Category tabs ── */
+.habits-cat-tabs {
+  display: flex;
+  gap: 0;
+  padding: 10px clamp(14px, 4%, 20px) 0;
+  flex-shrink: 0;
+}
+
+.habits-cat-tab {
+  flex: 1;
+  padding: 8px 4px;
+  background: none;
+  border: none;
+  border-bottom: 2.5px solid var(--sand-light);
+  font-family: 'Lato', sans-serif;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text-soft);
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+
+.habits-cat-tab.active {
+  border-bottom-color: var(--sand-dark);
+  color: var(--sand-dark);
+}
+
+.habits-cat-edit-btn {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  border-bottom: 2.5px solid transparent;
+  padding: 8px 6px;
+  font-size: 13px;
+  color: var(--text-soft);
+  cursor: pointer;
+  align-self: flex-end;
+}
+
+.habits-cat-edit-btn:active { color: var(--sand-dark); }
+
+.habits-cat-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 3px;
+  vertical-align: middle;
+}
+
+/* ── Habit rows ── */
+.habit-section {
+  padding: 0 clamp(14px, 4%, 20px);
+  margin-top: 4px;
+}
+
+.habit-section-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 11px 0 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.habit-section-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.habit-row {
+  background: var(--white);
+  border-radius: 12px;
+  padding: 11px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
+  margin-bottom: 7px;
+  cursor: pointer;
+  transition: opacity 0.3s;
+}
+
+.habit-row.done-row { opacity: 0.55; }
+
+.habit-row-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  flex-shrink: 0;
+  transition: background 0.2s;
+}
+
+.habit-row-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.habit-row-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.habit-row-streak {
+  font-size: 10px;
+  color: var(--text-soft);
+  margin-top: 1px;
+}
+
+.habit-row-check {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--sand-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: transparent;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.habit-row-check.done {
+  background: var(--green);
+  border-color: var(--green);
+  color: white;
+}
+
+.habit-row-menu {
+  font-size: 16px;
+  color: var(--text-soft);
+  padding: 2px 4px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* ── Add / Edit habit sheet ── */
+.habit-cat-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.habit-cat-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 13px;
+  border-radius: 11px;
+  border: 1.5px solid var(--sand-light);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.habit-cat-option.selected { border-width: 2px; }
+
+.habit-cat-option-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.habit-cat-option-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.habit-cat-option-sub {
+  font-size: 10px;
+  color: var(--text-soft);
+  margin-top: 1px;
+}

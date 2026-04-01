@@ -1,0 +1,266 @@
+/* ============================================================
+   home.css — Home screen, streak ribbon, mission card,
+              daily habits list (home preview)
+   ============================================================ */
+
+#home { background: var(--cream); }
+
+/* ── Header ── */
+.home-header {
+  background: var(--sand);
+  padding: clamp(40px, 12%, 50px) clamp(16px, 5%, 24px) 18px;
+  border-radius: 0 0 22px 22px;
+  flex-shrink: 0;
+}
+
+.home-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.home-greeting {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--cream);
+  opacity: 0.7;
+  margin-bottom: 2px;
+}
+
+.home-name {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(20px, 6vw, 24px);
+  font-weight: 700;
+  color: var(--cream);
+}
+
+.home-olive {
+  width: clamp(36px, 10vw, 44px);
+  height: clamp(36px, 10vw, 44px);
+  flex-shrink: 0;
+}
+
+/* ── Verse card ── */
+.home-verse-card {
+  margin: 0 clamp(14px, 4%, 20px);
+  margin-top: 10px;
+  background: var(--white);
+  border-radius: 13px;
+  padding: 12px 15px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+  flex-shrink: 0;
+}
+
+.verse-tag {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--sand);
+  margin-bottom: 3px;
+}
+
+.verse-text {
+  font-family: 'Playfair Display', serif;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-dark);
+  font-style: italic;
+}
+
+.verse-ref {
+  font-size: 10px;
+  color: var(--text-soft);
+  margin-top: 3px;
+  text-align: right;
+}
+
+/* ── Streak ribbon ── */
+.streak-scroll-wrap {
+  padding: 12px clamp(14px, 4%, 20px) 0;
+  flex-shrink: 0;
+}
+
+.streak-row {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 3px;
+}
+
+.streak-row::-webkit-scrollbar { display: none; }
+
+.streak-card {
+  position: relative;
+  flex-shrink: 0;
+  width: clamp(72px, 20vw, 82px);
+  background: var(--white);
+  border-radius: 11px;
+  padding: 9px 7px;
+  text-align: center;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.05);
+}
+
+/* Edit mode variants */
+.streak-card.edit-card {
+  border: 2px dashed var(--sand);
+  background: transparent;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  gap: 3px;
+  flex-direction: column;
+}
+
+.streak-card.add-card {
+  border: 2px dashed var(--green);
+  background: transparent;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.streak-card.dragging {
+  opacity: 0.4;
+  transform: scale(0.95);
+}
+
+.streak-card.drag-over {
+  outline: 2px dashed var(--sand);
+  outline-offset: 2px;
+}
+
+.streak-delete-badge {
+  position: absolute;
+  top: -7px;
+  left: -7px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #D04040;
+  color: white;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  z-index: 2;
+  line-height: 1;
+}
+
+.streak-num {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(18px, 5vw, 22px);
+  font-weight: 700;
+  color: var(--sand-dark);
+}
+
+.streak-label {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-soft);
+  margin-top: 1px;
+}
+
+/* ── Mission card ── */
+.mission-card {
+  margin: 0 clamp(14px, 4%, 20px) 8px;
+  background: var(--sand-light);
+  border-radius: 11px;
+  padding: 11px 13px;
+  border-left: 4px solid var(--sand);
+  flex-shrink: 0;
+}
+
+.mission-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--sand-dark);
+  margin-bottom: 2px;
+}
+
+.mission-text {
+  font-size: 12px;
+  color: var(--text-dark);
+  line-height: 1.4;
+}
+
+/* ── Daily habits (home preview list) ── */
+.habit-scroll-wrap {
+  height: 298px; /* exactly 5 rows: 5×54px + 4×7px gap */
+  flex-shrink: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 0 clamp(14px, 4%, 20px) 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.habit-scroll-wrap::-webkit-scrollbar { display: none; }
+
+.habit-item {
+  background: var(--white);
+  border-radius: 11px;
+  padding: 11px 13px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: opacity 0.35s;
+}
+
+.habit-item.completed { opacity: 0.55; }
+
+.habit-icon-wrap {
+  width: 32px;
+  height: 32px;
+  background: var(--sand-light);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.habit-icon-wrap.done { background: var(--green-light); }
+
+.habit-name {
+  font-size: 13px;
+  color: var(--text-dark);
+  flex: 1;
+}
+
+.habit-check {
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  border: 2px solid var(--sand-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  color: transparent;
+  transition: all 0.2s;
+}
+
+.habit-check.done {
+  background: var(--green);
+  border-color: var(--green);
+  color: white;
+}
